@@ -1,0 +1,54 @@
+{
+  "schema_version": "0.1.0",
+  "metadata": {
+    "id": "holliday_segar_maintenance_fluids",
+    "name": "Reguła Hollidaya-Segara",
+    "aliases": ["Holliday-Segar", "pediatric maintenance fluids", "zapotrzebowanie płynowe dzieci"],
+    "domain": "pediatria",
+    "when_to_use": "Obliczanie podstawowego dobowego zapotrzebowania płynowego u dzieci powyżej 28. dnia życia.",
+    "when_not_to_use": ["Noworodki <= 28. dnia życia", "Stany wymagające ograniczenia płynów np. SIADH, ciężka niewydolność nerek/serca"],
+    "source_guideline": "Standardy pediatryczne - Holliday i Segar"
+  },
+  "pre_conditions": {
+    "inclusion": [
+      { "field": "age_days", "op": ">", "value": 28, "reason": "Reguła dotyczy dzieci powyżej okresu noworodkowego, powyżej 28 dni." }
+    ],
+    "exclusion": []
+  },
+  "inputs": {
+    "age_days": {
+      "type": "number",
+      "description": "Wiek dziecka w dniach",
+      "unit": "days",
+      "accepted_units": ["days", "months", "years"],
+      "physiological_range": [29, 6570],
+      "required": true
+    },
+    "weight_kg": {
+      "type": "number",
+      "description": "Masa ciała dziecka",
+      "unit": "kg",
+      "accepted_units": ["kg", "g"],
+      "physiological_range": [3.0, 70.0],
+      "required": true
+    }
+  },
+  "logic": {
+    "type": "piecewise_formula",
+    "variable": "weight_kg",
+    "segments": [
+      { "max": 10.0, "formula": "100 * weight_kg" },
+      { "min": 10.0, "max": 20.0, "formula": "1000 + 50 * (weight_kg - 10)" },
+      { "min": 20.0, "formula": "1500 + 20 * (weight_kg - 20)" }
+    ],
+    "result_unit": "ml/24h",
+    "output_id": "maintenance_fluid_volume"
+  },
+  "outputs": {
+    "maintenance_fluid_volume": {
+      "label": "Podstawowe dobowe zapotrzebowanie płynowe w ml/24h",
+      "recommendation": "Należy podać wyliczoną objętość w przeliczeniu na dobę lub podzielić przez 24 dla przepływu ml/h, jednocześnie uwzględniając stan kliniczny dziecka.",
+      "urgency": "routine"
+    }
+  }
+}

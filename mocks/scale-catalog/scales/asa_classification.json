@@ -1,0 +1,274 @@
+{
+  "schema_version": "0.1.0",
+  "metadata": {
+    "id": "asa_physical_status_classification",
+    "name": "Klasyfikacja ASA",
+    "aliases": [
+      "ASA",
+      "ASA score",
+      "ASA Physical Status",
+      "skala ASA"
+    ],
+    "domain": "chirurgia / anestezjologia",
+    "when_to_use": "Przedoperacyjna ocena stanu fizycznego pacjenta i ryzyka okołooperacyjnego.",
+    "when_not_to_use": [
+      "Nie służy samodzielnie do obliczania ryzyka operacyjnego bez uwzględnienia rodzaju zabiegu"
+    ],
+    "source_guideline": "American Society of Anesthesiologists (ASA)"
+  },
+  "pre_conditions": {
+    "inclusion": [],
+    "exclusion": []
+  },
+  "inputs": {
+    "brain_dead_organ_donor": {
+      "type": "boolean",
+      "description": "Pacjent ze stwierdzoną śmiercią mózgu, dawca narządów (ASA VI)",
+      "required": false,
+      "default_if_absent": false
+    },
+    "moribund_not_expected_to_survive_without_operation": {
+      "type": "boolean",
+      "description": "Pacjent umierający, bez szans na przeżycie bez operacji (ASA V)",
+      "required": false,
+      "default_if_absent": false
+    },
+    "severe_systemic_disease_constant_threat_to_life": {
+      "type": "boolean",
+      "description": "Ciężka choroba ogólnoustrojowa stanowiąca stałe zagrożenie życia (ASA IV)",
+      "required": false,
+      "default_if_absent": false
+    },
+    "severe_systemic_disease": {
+      "type": "boolean",
+      "description": "Ciężka choroba ogólnoustrojowa z istotnym ograniczeniem funkcjonalnym (ASA III)",
+      "required": false,
+      "default_if_absent": false
+    },
+    "mild_systemic_disease": {
+      "type": "boolean",
+      "description": "Łagodna choroba ogólnoustrojowa bez istotnego ograniczenia funkcjonalnego (ASA II)",
+      "required": false,
+      "default_if_absent": false
+    },
+    "healthy_patient": {
+      "type": "boolean",
+      "description": "Pacjent zdrowy, bez chorób ogólnoustrojowych (ASA I)",
+      "required": false,
+      "default_if_absent": false
+    },
+    "emergency_surgery": {
+      "type": "boolean",
+      "description": "Tryb nagły zabiegu (modyfikator 'E' - opóźnienie grozi utratą życia lub kończyny)",
+      "required": false,
+      "default_if_absent": false
+    }
+  },
+  "logic": {
+    "type": "rule_classification",
+    "evaluation_mode": "first_match",
+    "rules": [
+      {
+        "id": "asa_6",
+        "condition": {
+          "field": "brain_dead_organ_donor",
+          "op": "==",
+          "value": true
+        },
+        "output_id": "asa_6"
+      },
+      {
+        "id": "asa_5_e",
+        "condition": {
+          "and": [
+            {
+              "field": "moribund_not_expected_to_survive_without_operation",
+              "op": "==",
+              "value": true
+            },
+            {
+              "field": "emergency_surgery",
+              "op": "==",
+              "value": true
+            }
+          ]
+        },
+        "output_id": "asa_5_e"
+      },
+      {
+        "id": "asa_5",
+        "condition": {
+          "field": "moribund_not_expected_to_survive_without_operation",
+          "op": "==",
+          "value": true
+        },
+        "output_id": "asa_5"
+      },
+      {
+        "id": "asa_4_e",
+        "condition": {
+          "and": [
+            {
+              "field": "severe_systemic_disease_constant_threat_to_life",
+              "op": "==",
+              "value": true
+            },
+            {
+              "field": "emergency_surgery",
+              "op": "==",
+              "value": true
+            }
+          ]
+        },
+        "output_id": "asa_4_e"
+      },
+      {
+        "id": "asa_4",
+        "condition": {
+          "field": "severe_systemic_disease_constant_threat_to_life",
+          "op": "==",
+          "value": true
+        },
+        "output_id": "asa_4"
+      },
+      {
+        "id": "asa_3_e",
+        "condition": {
+          "and": [
+            {
+              "field": "severe_systemic_disease",
+              "op": "==",
+              "value": true
+            },
+            {
+              "field": "emergency_surgery",
+              "op": "==",
+              "value": true
+            }
+          ]
+        },
+        "output_id": "asa_3_e"
+      },
+      {
+        "id": "asa_3",
+        "condition": {
+          "field": "severe_systemic_disease",
+          "op": "==",
+          "value": true
+        },
+        "output_id": "asa_3"
+      },
+      {
+        "id": "asa_2_e",
+        "condition": {
+          "and": [
+            {
+              "field": "mild_systemic_disease",
+              "op": "==",
+              "value": true
+            },
+            {
+              "field": "emergency_surgery",
+              "op": "==",
+              "value": true
+            }
+          ]
+        },
+        "output_id": "asa_2_e"
+      },
+      {
+        "id": "asa_2",
+        "condition": {
+          "field": "mild_systemic_disease",
+          "op": "==",
+          "value": true
+        },
+        "output_id": "asa_2"
+      },
+      {
+        "id": "asa_1_e",
+        "condition": {
+          "and": [
+            {
+              "field": "healthy_patient",
+              "op": "==",
+              "value": true
+            },
+            {
+              "field": "emergency_surgery",
+              "op": "==",
+              "value": true
+            }
+          ]
+        },
+        "output_id": "asa_1_e"
+      },
+      {
+        "id": "asa_1",
+        "condition": {
+          "field": "healthy_patient",
+          "op": "==",
+          "value": true
+        },
+        "output_id": "asa_1"
+      }
+    ]
+  },
+  "outputs": {
+    "asa_1": {
+      "label": "ASA I",
+      "recommendation": "Pacjent jest zdrowy. Wykonuje się standardowe przygotowanie okołooperacyjne.",
+      "urgency": "routine"
+    },
+    "asa_1_e": {
+      "label": "ASA I E",
+      "recommendation": "Pacjent jest zdrowy, lecz zabieg musi być wykonywany w trybie nagłym.",
+      "urgency": "emergency"
+    },
+    "asa_2": {
+      "label": "ASA II",
+      "recommendation": "To łagodna choroba ogólnoustrojowa. Musi być dostępna standardowa opieka z uwzględnieniem chorób współistniejących.",
+      "urgency": "routine"
+    },
+    "asa_2_e": {
+      "label": "ASA II E",
+      "recommendation": "To łagodna choroba ogólnoustrojowa, jednak zabieg musi być wykonywany w trybie nagłym.",
+      "urgency": "emergency"
+    },
+    "asa_3": {
+      "label": "ASA III",
+      "recommendation": "To ciężka choroba ogólnoustrojowa. Wskazana jest optymalizacja przedoperacyjna i wzmożone monitorowanie.",
+      "urgency": "urgent"
+    },
+    "asa_3_e": {
+      "label": "ASA III E",
+      "recommendation": "To ciężka choroba ogólnoustrojowa, jednak zabieg musi być wykonywany w trybie nagłym. Istnieje wysokie ryzyko okołooperacyjne.",
+      "urgency": "emergency"
+    },
+    "asa_4": {
+      "label": "ASA IV",
+      "recommendation": "To choroba stanowiąca stałe zagrożenie życia. Wymagana jest intensywna opieka okołooperacyjna.",
+      "urgency": "urgent"
+    },
+    "asa_4_e": {
+      "label": "ASA IV E",
+      "recommendation": "To choroba stanowiąca stałe zagrożenie życia, dlatego zabieg musi być wykonywany w trybie nagłym. Istnieje bardzo wysokie ryzyko okołooperacyjne.",
+      "urgency": "emergency"
+    },
+    "asa_5": {
+      "label": "ASA V",
+      "recommendation": "Pacjent jest umierający i musi być wykonany zabieg ratujący jego życie.",
+      "urgency": "emergency"
+    },
+    "asa_5_e": {
+      "label": "ASA V E",
+      "recommendation": "Pacjent jest umierający i musi być wykonany pilny zabieg ratujący jego życie.",
+      "urgency": "emergency"
+    },
+    "asa_6": {
+      "label": "ASA VI",
+      "recommendation": "To pacjent ze śmiercią mózgu. Wskazane jest pobranie narządów do przeszepienia po śmierci.",
+      "urgency": "urgent"
+    }
+  }
+}

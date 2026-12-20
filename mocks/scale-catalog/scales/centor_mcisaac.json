@@ -1,0 +1,83 @@
+{
+  "schema_version": "0.1.0",
+  "metadata": {
+    "id": "centor_mcisaac_score",
+    "name": "Skala Centora / McIsaaca",
+    "aliases": ["Centor score", "McIsaac score", "Modified Centor", "angina score"],
+    "domain": "laryngologia",
+    "when_to_use": "Ocena prawdopodobieństwa paciorkowcowego zapalenia gardła i migdałków u pacjentów z bólem gardła.",
+    "when_not_to_use": ["Wiek poniżej 3 lat (ograniczona walidacja skali)"],
+    "source_guideline": "IDSA / Rekomendacje NPOA"
+  },
+  "pre_conditions": {
+    "inclusion": [
+      { "field": "age_years", "op": ">=", "value": 3, "reason": "Skala McIsaaca jest walidowana od 3. roku życia." }
+    ],
+    "exclusion": []
+  },
+  "inputs": {
+    "age_years": {
+      "type": "number",
+      "description": "Wiek pacjenta w latach",
+      "unit": "years",
+      "physiological_range": [3, 100],
+      "required": true
+    },
+    "temperature_c": {
+      "type": "number",
+      "description": "Temperatura ciała",
+      "unit": "C",
+      "accepted_units": ["C", "F"],
+      "physiological_range": [35.0, 42.0],
+      "required": true
+    },
+    "cough_absent": {
+      "type": "boolean",
+      "description": "Brak kaszlu (true = brak kaszlu)",
+      "required": true
+    },
+    "anterior_cervical_lymphadenopathy": {
+      "type": "boolean",
+      "description": "Powiększone i bolesne węzły chłonne szyjne przednie",
+      "required": true
+    },
+    "tonsillar_exudate_or_swelling": {
+      "type": "boolean",
+      "description": "Nalot lub obrzęk migdałków podniebiennych",
+      "required": true
+    }
+  },
+  "logic": {
+    "type": "scoring",
+    "components": [
+      { "field": "temperature_c", "op": ">", "value": 38.0, "points": 1 },
+      { "field": "cough_absent", "op": "==", "value": true, "points": 1 },
+      { "field": "anterior_cervical_lymphadenopathy", "op": "==", "value": true, "points": 1 },
+      { "field": "tonsillar_exudate_or_swelling", "op": "==", "value": true, "points": 1 },
+      { "field": "age_years", "op": "between", "value": [3, 14], "points": 1 },
+      { "field": "age_years", "op": ">=", "value": 45, "points": -1 }
+    ],
+    "thresholds": [
+      { "max": 1, "output_id": "low_risk" },
+      { "min": 2, "max": 3, "output_id": "moderate_risk" },
+      { "min": 4, "output_id": "high_risk" }
+    ]
+  },
+  "outputs": {
+    "low_risk": {
+      "label": "Niskie ryzyko anginy paciorkowcowej (<= 1 pkt)",
+      "recommendation": "Leczenie objawowe. Nie zaleca się antybiotykoterapii ani szybkiego testu (RADT).",
+      "urgency": "routine"
+    },
+    "moderate_risk": {
+      "label": "Umiarkowane ryzyko anginy paciorkowcowej (2-3 pkt)",
+      "recommendation": "Należy wykonać szybki test antygenowy (RADT) lub posiew. Antybiotyk proszę stosować tylko przy wyniku dodatnim.",
+      "urgency": "routine"
+    },
+    "high_risk": {
+      "label": "Wysokie ryzyko anginy paciorkowcowej (>= 4 pkt)",
+      "recommendation": "Należy wykonać RADT/posiew lub rozważyć empiryczną antybiotykoterapię w razie nasilenia się objawów.",
+      "urgency": "routine"
+    }
+  }
+}

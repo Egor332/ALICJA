@@ -1,0 +1,191 @@
+{
+  "schema_version": "0.1.0",
+  "metadata": {
+    "id": "resistant_hypertension_diagnosis",
+    "name": "Oporne nadciśnienie tętnicze",
+    "aliases": [
+      "resistant hypertension",
+      "resistant HTN",
+      "oporne NT",
+      "pseudooporne nadciśnienie"
+    ],
+    "domain": "kardiologia / hipertensjologia",
+    "when_to_use": "Diagnostyka podejrzenia opornego nadciśnienia tętniczego i kwalifikacja do włączenia czwartego leku np. spironolaktonu.",
+    "when_not_to_use": [
+      "Pacjenci przyjmujący mniej niż 3 leki hipotensyjne",
+      "Brak diuretyku w schemacie leczenia"
+    ],
+    "source_guideline": "ESC / ESH / PTNT"
+  },
+  "pre_conditions": {
+    "inclusion": [
+      {
+        "field": "antihypertensive_drugs_count",
+        "op": ">=",
+        "value": 3,
+        "reason": "Definicja opornego NT wymaga stosowania >= 3 leków hipotensyjnych w optymalnych dawkach."
+      },
+      {
+        "field": "includes_diuretic",
+        "op": "==",
+        "value": true,
+        "reason": "Schemat 3-lekowy musi zawierać diuretyk."
+      }
+    ],
+    "exclusion": []
+  },
+  "inputs": {
+    "antihypertensive_drugs_count": {
+      "type": "number",
+      "description": "Liczba przyjmowanych leków hipotensyjnych w maksymalnych tolerowanych dawkach",
+      "unit": "drugs",
+      "physiological_range": [
+        0,
+        8
+      ],
+      "required": true
+    },
+    "includes_diuretic": {
+      "type": "boolean",
+      "description": "Czy w schemacie jest diuretyk",
+      "required": true
+    },
+    "office_sbp_mmhg": {
+      "type": "number",
+      "description": "Gabinetowe ciśnienie skurczowe (SBP)",
+      "unit": "mmHg",
+      "physiological_range": [
+        70,
+        250
+      ],
+      "required": true
+    },
+    "office_dbp_mmhg": {
+      "type": "number",
+      "description": "Gabinetowe ciśnienie rozkurczowe (DBP)",
+      "unit": "mmHg",
+      "physiological_range": [
+        40,
+        150
+      ],
+      "required": true
+    },
+    "out_of_office_bp_elevated": {
+      "type": "boolean",
+      "description": "Potwierdzenie podwyższonego BP poza gabinetem - ABPM >= 130/80 lub HBPM >= 135/85 mmHg",
+      "required": false
+    },
+    "adherence_confirmed": {
+      "type": "boolean",
+      "description": "Potwierdzone regularne przyjmowanie leków przez pacjenta",
+      "required": false
+    },
+    "egfr_ml_min": {
+      "type": "number",
+      "description": "Szacowany GFR (eGFR)",
+      "unit": "ml/min/1.73m2",
+      "physiological_range": [
+        5,
+        150
+      ],
+      "required": false
+    },
+    "potassium_mmol_l": {
+      "type": "number",
+      "description": "Stężenie potasu w surowicy (K+)",
+      "unit": "mmol/l",
+      "physiological_range": [
+        2,
+        7.5
+      ],
+      "required": false
+    }
+  },
+  "logic": {
+    "type": "dag",
+    "start_node": "check_office_bp",
+    "nodes": {
+      "check_office_bp": {
+        "condition": {
+          "or": [
+            {
+              "field": "office_sbp_mmhg",
+              "op": ">=",
+              "value": 140
+            },
+            {
+              "field": "office_dbp_mmhg",
+              "op": ">=",
+              "value": 90
+            }
+          ]
+        },
+        "on_true": "check_out_of_office_bp",
+        "on_false": "output:controlled_htn"
+      },
+      "check_out_of_office_bp": {
+        "condition": {
+          "field": "out_of_office_bp_elevated",
+          "op": "==",
+          "value": true
+        },
+        "on_true": "check_adherence",
+        "on_false": "output:pseudoresistant_white_coat"
+      },
+      "check_adherence": {
+        "condition": {
+          "field": "adherence_confirmed",
+          "op": "==",
+          "value": true
+        },
+        "on_true": "check_spironolactone_eligibility",
+        "on_false": "output:pseudoresistant_nonadherence"
+      },
+      "check_spironolactone_eligibility": {
+        "condition": {
+          "and": [
+            {
+              "field": "egfr_ml_min",
+              "op": ">=",
+              "value": 30
+            },
+            {
+              "field": "potassium_mmol_l",
+              "op": "<=",
+              "value": 4.5
+            }
+          ]
+        },
+        "on_true": "output:true_resistant_htn_spironolactone",
+        "on_false": "output:true_resistant_htn_alternative"
+      }
+    }
+  },
+  "outputs": {
+    "controlled_htn": {
+      "label": "Kontrolowane nadciśnienie tętnicze - BP < 140/90 mmHg",
+      "recommendation": "Brak kryteriów opornego NT. Należy utrzymać dotychczasowe leczenie.",
+      "urgency": "routine"
+    },
+    "pseudoresistant_white_coat": {
+      "label": "Nadciśnienie rzekomooporne - efekt białego fartucha",
+      "recommendation": "ABPM/HBPM jest prawidłowe. Nie należy intensyfikować leczenia na podstawie samego pomiaru gabinetowego.",
+      "urgency": "routine"
+    },
+    "pseudoresistant_nonadherence": {
+      "label": "Nadciśnienie rzekomooporne - brak przestrzegania zaleceń",
+      "recommendation": "Należy uprościć schemat leczenia (SPC), omówić działania niepożądane i poprawić adherencję.",
+      "urgency": "routine"
+    },
+    "true_resistant_htn_spironolactone": {
+      "label": "Prawdziwie oporne NT - kandydat do spironolaktonu",
+      "recommendation": "Należy wykonać diagnostykę wtórnego NT oraz dodać spironolakton jako czwarty lek - daje kontrolę stężenia potasu w surowicy i kreatyniny.",
+      "urgency": "urgent"
+    },
+    "true_resistant_htn_alternative": {
+      "label": "Prawdziwie oporne NT - przeciwwskazania/ostrożność przy spironolaktonie",
+      "recommendation": "Ze względu na eGFR < 30 lub K+ > 4.5 mmol/l należy rozważyć alternatywny czwarty lek np. beta-bloker, alfa-bloker, czy klonidyna. Otrzymane pline skierowanie do ośrodka referencyjnego.",
+      "urgency": "urgent"
+    }
+  }
+}

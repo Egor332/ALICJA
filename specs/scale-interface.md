@@ -24,7 +24,7 @@ The upstream scale repository (local checkout: `C:\Users\kegor\source\repos\ALIC
 
 ### What Must NOT Be Exposed to the Orchestrator
 - **`logic` MUST be stripped / excluded** before exposing a scale to the orchestrator. Decision/scoring logic belongs strictly to the Execution Plane—exposing it wastes tokens, encourages LLM arithmetic/shortcuts, and violates neuro-symbolic separation.
-- *TBD*: Whether `outputs` (clinical recommendations/urgency) should also be omitted or summarized, since final clinical interpretation is out of scope for the orchestrator.
+- `outputs`, `schema_version`, `metadata`, `pre_conditions`, and `inputs` in the exposed canonical descriptor (`ScaleDescriptor` in `mocks/scale-catalog`). *(Still subject to review if we later decide to omit or summarize `outputs`.)*
 
 ### Notable Observations / Open Mapping Questions
 - Upstream scale descriptions are currently authored primarily in **Polish** (with mixed Polish/English `aliases`) — retrieval & embedding model selection must account for Polish + English clinical text.

@@ -1,0 +1,167 @@
+{
+  "schema_version": "0.1.0",
+  "metadata": {
+    "id": "gdm_glucose_diagnosis",
+    "name": "Glukoza u ciężarnych (GDM)",
+    "aliases": [
+      "GDM",
+      "gestational diabetes",
+      "cukrzyca ciążowa",
+      "OGTT w ciąży",
+      "hiperglikemia w ciąży"
+    ],
+    "domain": "diabetologia / położnictwo",
+    "when_to_use": "Diagnostyka cukrzycy ciążowej (GDM) i cukrzycy w ciąży (DIP) na podstawie glikemii na czczo i testu OGTT 75 g.",
+    "when_not_to_use": [
+      "Pacjentki niebędące w ciąży",
+      "Wcześniej rozpoznana cukrzyca przedciążowa"
+    ],
+    "source_guideline": "PTD / WHO / IADPSG"
+  },
+  "pre_conditions": {
+    "inclusion": [
+      {
+        "field": "pregnant",
+        "op": "==",
+        "value": true,
+        "reason": "Algorytm dotyczy wyłącznie kobiet w ciąży."
+      }
+    ],
+    "exclusion": [
+      {
+        "field": "preexisting_diabetes",
+        "op": "==",
+        "value": true,
+        "reason": "Pacjentka ma już rozpoznaną cukrzycę przedciążową."
+      }
+    ]
+  },
+  "inputs": {
+    "pregnant": {
+      "type": "boolean",
+      "description": "Czy pacjentka jest w ciąży",
+      "required": true
+    },
+    "preexisting_diabetes": {
+      "type": "boolean",
+      "description": "Wcześniej rozpoznana cukrzyca przedciążowa",
+      "required": false
+    },
+    "gestational_week": {
+      "type": "number",
+      "description": "Tydzień ciąży",
+      "unit": "weeks",
+      "physiological_range": [
+        1,
+        42
+      ],
+      "required": false
+    },
+    "fasting_glucose_mg_dl": {
+      "type": "number",
+      "description": "Glikemia na czczo",
+      "unit": "mg/dl",
+      "accepted_units": [
+        "mg/dl",
+        "mmol/l"
+      ],
+      "physiological_range": [
+        40,
+        400
+      ],
+      "required": true
+    },
+    "ogtt_1h_mg_dl": {
+      "type": "number",
+      "description": "Glikemia w 1. godzinie OGTT 75 g",
+      "unit": "mg/dl",
+      "accepted_units": [
+        "mg/dl",
+        "mmol/l"
+      ],
+      "physiological_range": [
+        50,
+        400
+      ],
+      "required": false
+    },
+    "ogtt_2h_mg_dl": {
+      "type": "number",
+      "description": "Glikemia w 2. godzinie OGTT 75 g",
+      "unit": "mg/dl",
+      "accepted_units": [
+        "mg/dl",
+        "mmol/l"
+      ],
+      "physiological_range": [
+        50,
+        400
+      ],
+      "required": false
+    }
+  },
+  "logic": {
+    "type": "dag",
+    "start_node": "check_overt_diabetes_fasting",
+    "nodes": {
+      "check_overt_diabetes_fasting": {
+        "condition": {
+          "field": "fasting_glucose_mg_dl",
+          "op": ">=",
+          "value": 126
+        },
+        "on_true": "output:diabetes_in_pregnancy",
+        "on_false": "check_overt_diabetes_2h"
+      },
+      "check_overt_diabetes_2h": {
+        "condition": {
+          "field": "ogtt_2h_mg_dl",
+          "op": ">=",
+          "value": 200
+        },
+        "on_true": "output:diabetes_in_pregnancy",
+        "on_false": "check_gdm_criteria"
+      },
+      "check_gdm_criteria": {
+        "condition": {
+          "or": [
+            {
+              "field": "fasting_glucose_mg_dl",
+              "op": ">=",
+              "value": 92
+            },
+            {
+              "field": "ogtt_1h_mg_dl",
+              "op": ">=",
+              "value": 180
+            },
+            {
+              "field": "ogtt_2h_mg_dl",
+              "op": ">=",
+              "value": 153
+            }
+          ]
+        },
+        "on_true": "output:gdm_diagnosed",
+        "on_false": "output:normal_glucose_pregnancy"
+      }
+    }
+  },
+  "outputs": {
+    "diabetes_in_pregnancy": {
+      "label": "Cukrzyca w ciąży (DIP - jawna cukrzyca)",
+      "recommendation": "Dostaje Pani pilne skierowanie do poradni diabetologicznej dla ciężarnych. Leczenie wygląda tak samo jak w przypadku cukrzycy przedciążowej.",
+      "urgency": "urgent"
+    },
+    "gdm_diagnosed": {
+      "label": "Cukrzyca ciążowa (GDM)",
+      "recommendation": "Rozpoznanie cukrzycy ciążowej (GDM). spełnione co najmniej jedno kryterium stężenia glukozy: na czczo >= 92 mg/dl, w 1h >= 180 mg/dl lub w 2h >= 153 mg/dl. Proszę wdrożyć dietę, samokontrolę glikemii i opiekę diabetologiczną.",
+      "urgency": "urgent"
+    },
+    "normal_glucose_pregnancy": {
+      "label": "Prawidłowa tolerancja glukozy w ciąży",
+      "recommendation": "Wynik jest prawidłowy. Jeśli badanie wykonano przed 24. tygodniem ciąży, proszę powtórzyć OGTT w 24-28 tc.",
+      "urgency": "routine"
+    }
+  }
+}

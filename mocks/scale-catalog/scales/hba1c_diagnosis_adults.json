@@ -1,0 +1,81 @@
+{
+  "schema_version": "0.1.0",
+  "metadata": {
+    "id": "hba1c_diagnosis_adults",
+    "name": "Diagnostyka HbA1c u dorosłych",
+    "aliases": ["HbA1c diabetes diagnosis", "A1C criteria", "hemoglobina glikowana cukrzyca"],
+    "domain": "diabetologia",
+    "when_to_use": "Rozpoznawanie cukrzycy i stanu przedcukrzycowego u dorosłych na podstawie hemoglobiny glikowanej (HbA1c).",
+    "when_not_to_use": ["Ciąża", "Niedokrwistość hemolityczna", "Hemoglobinopatie", "Niedawna transfuzja, dializy lub leczenie EPO"],
+    "source_guideline": "PTD / ADA"
+  },
+  "pre_conditions": {
+    "inclusion": [
+      { "field": "age_years", "op": ">=", "value": 18, "reason": "Algorytm przeznaczony dla osób dorosłych." }
+    ],
+    "exclusion": [
+      { "field": "pregnancy", "op": "==", "value": true, "reason": "Ciąża wyklucza diagnostykę HbA1c (użyj OGTT / GDM)." },
+      { "field": "hemolytic_anemia", "op": "==", "value": true, "reason": "Hemoliza fałszuje wynik HbA1c." },
+      { "field": "hemoglobinopathy", "op": "==", "value": true, "reason": "Hemoglobinopatia zaburza oznaczenie HbA1c." },
+      { "field": "recent_transfusion_or_dialysis", "op": "==", "value": true, "reason": "Transfuzja/dializy/EPO zaburzają wynik HbA1c." }
+    ]
+  },
+  "inputs": {
+    "age_years": { "type": "number", "description": "Wiek w latach", "unit": "years", "physiological_range": [18, 110], "required": true },
+    "hba1c": {
+      "type": "number",
+      "description": "Stężenie HbA1c",
+      "unit": "%",
+      "accepted_units": ["%", "mmol/mol"],
+      "physiological_range": [4.0, 15.0],
+      "required": true
+    },
+    "pregnancy": { "type": "boolean", "description": "Czy pacjentka jest w ciąży", "required": false },
+    "hemolytic_anemia": { "type": "boolean", "description": "Niedokrwistość hemolityczna", "required": false },
+    "hemoglobinopathy": { "type": "boolean", "description": "Hemoglobinopatia", "required": false },
+    "recent_transfusion_or_dialysis": { "type": "boolean", "description": "Niedawna transfuzja, dializy lub EPO", "required": false }
+  },
+  "logic": {
+    "type": "rule_classification",
+    "evaluation_mode": "first_match",
+    "rules": [
+      {
+        "id": "diabetes",
+        "condition": { "field": "hba1c", "op": ">=", "value": 6.5 },
+        "output_id": "diabetes"
+      },
+      {
+        "id": "prediabetes",
+        "condition": {
+          "and": [
+            { "field": "hba1c", "op": ">=", "value": 5.7 },
+            { "field": "hba1c", "op": "<", "value": 6.5 }
+          ]
+        },
+        "output_id": "prediabetes"
+      },
+      {
+        "id": "normal",
+        "condition": { "field": "hba1c", "op": "<", "value": 5.7 },
+        "output_id": "normal"
+      }
+    ]
+  },
+  "outputs": {
+    "diabetes": {
+      "label": "Cukrzyca - HbA1c >= 6.5%",
+      "recommendation": "Należy potwierdzić rozpoznanie drugim oznaczeniem, chyba że występują klasyczne objawy hiperglikemii.",
+      "urgency": "routine"
+    },
+    "prediabetes": {
+      "label": "Stan przedcukrzycowy - 5.7-6.4% ",
+      "recommendation": "Zaleca się modyfikację stylu życia i kontrolę glikemii, czy OGTT według wskazań.",
+      "urgency": "routine"
+    },
+    "normal": {
+      "label": "Prawidłowy wynik HbA1c - < 5.7%",
+      "recommendation": "Występuje brak kryteriów cukrzycy na podstawie HbA1c.",
+      "urgency": "routine"
+    }
+  }
+}

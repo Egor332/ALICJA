@@ -1,0 +1,86 @@
+{
+  "schema_version": "0.1.0",
+  "metadata": {
+    "id": "kawasaki_disease_diagnosis",
+    "name": "Choroba Kawasakiego",
+    "aliases": ["Kawasaki disease", "incomplete Kawasaki", "choroba Kawasakiego kryteria"],
+    "domain": "pediatria",
+    "when_to_use": "Rozpoznawanie pełnoobjawowej i niepełnej (niekompletnej) choroby Kawasakiego u dzieci z przedłużającą się gorączką.",
+    "when_not_to_use": ["Gorączka trwająca krócej niż 5 dni, poza szczególnymi przypadkami klinicznymi"],
+    "source_guideline": "AHA Kawasaki Disease Guidelines"
+  },
+  "pre_conditions": {
+    "inclusion": [
+      { "field": "fever_days", "op": ">=", "value": 5, "reason": "Kryterium wstępne: gorączka trwająca >= 5 dni." }
+    ],
+    "exclusion": []
+  },
+  "inputs": {
+    "fever_days": { "type": "number", "description": "Czas trwania gorączki w dniach", "unit": "days", "physiological_range": [1, 30], "required": true },
+    "conjunctivitis": { "type": "boolean", "description": "Obustronne nieropne zapalenie spojówek", "required": true },
+    "oral_changes": { "type": "boolean", "description": "Zmiany w jamie ustnej (malinowy język, popękane wargi)", "required": true },
+    "rash": { "type": "boolean", "description": "Wielopostaciowa wysypka", "required": true },
+    "extremity_changes": { "type": "boolean", "description": "Rumień/obrzęk dłoni i stóp lub złuszczanie", "required": true },
+    "cervical_lymphadenopathy": { "type": "boolean", "description": "Limfadenopatia szyjna >= 1.5 cm", "required": true },
+    "crp_mg_l": { "type": "number", "description": "Stężenie CRP", "unit": "mg/L", "accepted_units": ["mg/L", "mg/dL"], "physiological_range": [0.1, 300.0], "required": false },
+    "esr_mm_h": { "type": "number", "description": "OB (ESR)", "unit": "mm/h", "physiological_range": [1.0, 150.0], "required": false },
+    "echo_positive": { "type": "boolean", "description": "Nieprawidłowości tętnic wieńcowych w ECHO", "required": false }
+  },
+  "logic": {
+    "type": "dag",
+    "start_node": "count_clinical_criteria",
+    "nodes": {
+      "count_clinical_criteria": {
+        "aggregate": "count_true",
+        "fields": ["conjunctivitis", "oral_changes", "rash", "extremity_changes", "cervical_lymphadenopathy"],
+        "branches": [
+          { "op": ">=", "value": 4, "next": "output:complete_kawasaki" },
+          { "op": "between", "value": [2, 3], "next": "check_inflammatory_markers" },
+          { "default": true, "next": "output:unlikely_kawasaki" }
+        ]
+      },
+      "check_inflammatory_markers": {
+        "condition": {
+          "or": [
+            { "field": "crp_mg_l", "op": ">=", "value": 30.0 },
+            { "field": "esr_mm_h", "op": ">=", "value": 40.0 }
+          ]
+        },
+        "on_true": "check_echo",
+        "on_false": "output:low_inflammation_observe"
+      },
+      "check_echo": {
+        "condition": { "field": "echo_positive", "op": "==", "value": true },
+        "on_true": "output:incomplete_kawasaki_confirmed",
+        "on_false": "output:incomplete_kawasaki_lab_workup"
+      }
+    }
+  },
+  "outputs": {
+    "complete_kawasaki": {
+      "label": "Pełnoobjawowa choroba Kawasakiego",
+      "recommendation": "Należy pilnie włączyć leczenie (IVIG + ASA) i wykonać echo serca.",
+      "urgency": "urgent"
+    },
+    "incomplete_kawasaki_confirmed": {
+      "label": "Niepełna choroba Kawasakiego potwierdzona w echo serca",
+      "recommendation": "Należy włączyć leczenie (IVIG + ASA) i przeprowadzić konsultację kardiologiczną.",
+      "urgency": "urgent"
+    },
+    "incomplete_kawasaki_lab_workup": {
+      "label": "Podejrzenie niepełnej choroby Kawasakiego - wymaga pełnego panelu laboratoryjnego i echo serca",
+      "recommendation": "Należy ocenić dodatkowe kryteria laboratoryjne, takie jak: morfologia, albumina, ALT, badanie moczu oraz wykonać echo serca.",
+      "urgency": "urgent"
+    },
+    "low_inflammation_observe": {
+      "label": "Niskie parametry zapalne - CRP < 30 mg/L i OB < 40 mm/h",
+      "recommendation": "Należy obserwować klinicznie. Przy utrzymywaniu się gorączki należy powtórzyć badania lub wykonać echo serca.",
+      "urgency": "routine"
+    },
+    "unlikely_kawasaki": {
+      "label": "Mało prawdopodobna choroba Kawasakiego - mniej niż 2 kryteria kliniczne",
+      "recommendation": "Należy poszukiwać innej przyczyny gorączki. Wyjątkiem są niemowlęta w trakcie i przed 6 m.ż. - wymagają one osobnej czujności i obserwacji.",
+      "urgency": "routine"
+    }
+  }
+}

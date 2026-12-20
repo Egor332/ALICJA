@@ -22,4 +22,12 @@ Separate **scale metadata exposure** from both **orchestration** and **scale sco
 - *TBD: Failure handling when Scale Catalog Server is unavailable at startup.*
 
 ## 4. Communication Contract
-- *TBD: Request/response schemas, authentication, error handling, and transport choice.*
+- *TBD: Production transport choice (REST vs. MCP), authentication, and network error handling.*
+
+## 5. Test Mock Scale Catalog (`mocks/scale-catalog`)
+For local development and initial Orchestrator integration, an in-process test mock of the Scale Catalog is implemented as a separate `uv` workspace package (`mock-scale-catalog`) in `mocks/scale-catalog/`:
+- **Backing storage**: Upstream scale JSON files (from `ALICJA-algorytmy-reprezentacja/algorithms/`) are placed directly in `mocks/scale-catalog/scales/`.
+- **Sanitization**: On load, the execution-only `logic` section is strictly stripped; `schema_version`, `metadata`, `pre_conditions`, `inputs`, and `outputs` are validated and exposed.
+- **Exposed APIs** (via `MockScaleCatalog` or module-level functions in `mock_scale_catalog`):
+  1. `list_scales() -> list[dict[str, Any]]` *(typed variant: `list_scale_descriptors() -> list[ScaleDescriptor]`)* — returns all canonical scale descriptors sorted by `metadata.id`.
+  2. `get_scale(scale_id: str) -> dict[str, Any]` *(typed variant: `get_scale_descriptor(scale_id: str) -> ScaleDescriptor`)* — returns a single canonical scale descriptor by `metadata.id` (raises `KeyError` if not found).
