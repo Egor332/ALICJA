@@ -7,7 +7,12 @@ authors = [
     { name = "Egor Kachanouski", email = "kegor2323@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "dishka>=1.10.1",
+    "mock-scale-catalog",
+    "pydantic>=2.14.4",
+    "pydantic-settings[yaml]>=2.16.4",
+]
 
 [project.scripts]
 alicja = "alicja:main"
@@ -18,6 +23,9 @@ build-backend = "uv_build"
 
 [tool.uv.workspace]
 members = ["mocks/*"]
+
+[tool.uv.sources]
+mock-scale-catalog = { workspace = true }
 
 [dependency-groups]
 dev = [

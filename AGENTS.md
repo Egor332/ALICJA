@@ -21,4 +21,5 @@ Read these on demand when working on the corresponding area (do not load all of 
 | `specs/project-overview.md` | Reference | Project goals, OpenCDT background, REE stages, roadmap, literature, or external links |
 | `specs/scale-interface.md` | Draft | Scale JSON schema, REE stage projections, or mapping from the upstream scale repository |
 | `specs/two-service-architecture.md` | Draft / TBD | Service boundaries between Scale Catalog Server, Orchestrator, and Execution Service |
-| `specs/in-memory-scale-storage.md` | Placeholder / TBD | In-memory storage, index lifecycle, and caching strategy in the Orchestrator |
+| `specs/in-memory-scale-storage.md` | Partial / TBD | `ICatalogClient`, `MockCatalogClient`, and in-memory scale storage/caching in the Orchestrator |
+| `specs/config-and-di.md` | Active | YAML/env configuration, CLI startup flags, and Dishka DI container |

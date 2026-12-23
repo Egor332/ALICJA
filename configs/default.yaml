@@ -1,0 +1,5 @@
+# Default ALICJA Orchestrator configuration (committed to git).
+# Pass a different file at startup: `alicja --config configs/exp_01.yaml`
+
+catalog_backend: mock
+scales_dir: null

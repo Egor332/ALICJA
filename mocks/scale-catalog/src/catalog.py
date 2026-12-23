@@ -6,9 +6,9 @@ import json
 from pathlib import Path
 from typing import Any
 
-from mock_scale_catalog.models import ScaleDescriptor
+from .models import ScaleDescriptor
 
-DEFAULT_SCALES_DIR = Path(__file__).resolve().parents[2] / "scales"
+DEFAULT_SCALES_DIR = Path(__file__).resolve().parents[1] / "scales"
 
 
 class MockScaleCatalog:

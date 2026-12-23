@@ -1,12 +1,12 @@
 """Mock Scale Catalog package for the ALICJA Orchestrator."""
 
-from mock_scale_catalog.catalog import (
+from .catalog import (
     DEFAULT_SCALES_DIR,
     MockScaleCatalog,
     get_scale,
     list_scales,
 )
-from mock_scale_catalog.models import (
+from .models import (
     AlgorithmMetadata,
     Condition,
     InputSpec,

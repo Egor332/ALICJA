@@ -1,23 +1,16 @@
-# Spec: In-Memory Scale Storage & Caching (Orchestrator)
+# Spec: Scale Catalog Client & In-Memory Scale Storage (Orchestrator)
 
-> **Status**: Early Declaration / Placeholder — approach and trade-offs are still under discussion; majority intentionally left TBD.
+> **Status**: Partially Implemented — `ICatalogClient` and `MockCatalogClient` are implemented; in-memory storage & caching remain TBD.
 
-## 1. Intent
-Define how the Orchestrator stores and caches:
-1. Canonical scale descriptions fetched from the Scale Catalog Server.
-2. Derived retrieval and matching artifacts (Fast-Path index, BM25 index, dense embeddings).
+## 1. Scale Catalog Client (`src/alicja/scale_catalog/`)
+- **`interfaces.py`**: `ICatalogClient` abstract interface defining async methods:
+  - `get_all_scales() -> list[dict[str, Any]]`
+  - `get_single_scale(scale_id: str) -> dict[str, Any]`
+- **`mock_catalog_client.py`**: `MockCatalogClient(ICatalogClient)` adapter wrapping the workspace package `mock-scale-catalog` (`MockScaleCatalog(scales_dir=...)`).
+- **DI Binding (`src/alicja/core/dependency_container.py`)**: Provided at `Scope.REQUEST`; resolves `MockCatalogClient(config.scales_dir)` when `config.catalog_backend == "mock"`.
 
-## 2. Current Working Idea (Subject to Revision)
-- Hold loaded canonical scale descriptors and active retrieval indexes in memory at runtime inside the Orchestrator.
-- *Open question*: Whether and how to persist/cache derived artifacts (e.g., embeddings) across restarts vs. externalizing index storage.
-
-## 3. Lifecycle & Injection
-- Scale descriptions are fetched from the configured `ICatalogClient` on Orchestrator startup and injected into `InMemoryScaleStore` as a `Scope.APP` singleton via `dishka`.
-- *TBD: Snapshot / reload model if the catalog updates.*
-
-## 4. Persistence & Caching Strategy
-- *TBD: In-memory only vs. local disk cache vs. external store (e.g., vector DB / Redis).*
-- *TBD: Cache invalidation keys (catalog version, model ID, projection version).*
-
-## 5. Open Questions / Disagreements to Resolve
-- *TBD: Capture specific concerns and alternative approaches here as we iterate.*
+## 2. In-Memory Scale Storage & Caching *(TBD)*
+- Hold loaded canonical scale descriptors and derived retrieval/matching artifacts (Fast-Path index, BM25 index, dense embeddings) in memory inside the Orchestrator.
+- Fetch scale descriptions via `ICatalogClient` on Orchestrator startup and inject into `InMemoryScaleStore` as a `Scope.APP` singleton via `dishka`.
+- *TBD*: Snapshot / reload model if the catalog updates while running.
+- *TBD*: Persistence/caching strategy (in-memory only vs. local disk cache vs. external store) and cache invalidation keys (catalog version, model ID, projection version).
