@@ -12,7 +12,7 @@ Define how the Orchestrator stores and caches:
 - *Open question*: Whether and how to persist/cache derived artifacts (e.g., embeddings) across restarts vs. externalizing index storage.
 
 ## 3. Lifecycle & Injection
-- *TBD: How scale descriptions are injected/loaded into the Orchestrator.*
+- Scale descriptions are fetched from the configured `ICatalogClient` on Orchestrator startup and injected into `InMemoryScaleStore` as a `Scope.APP` singleton via `dishka`.
 - *TBD: Snapshot / reload model if the catalog updates.*
 
 ## 4. Persistence & Caching Strategy
